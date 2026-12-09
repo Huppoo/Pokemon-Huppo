@@ -28,12 +28,10 @@ bool32 IsNormalTypeTrainer(u32 trainerType);
 u8 FldEff_ExclamationMarkIcon(void);
 u8 FldEff_QuestionMarkIcon(void);
 u8 FldEff_HeartIcon(void);
-u8 FldEff_QuestIcon(void);
 u8 GetCurrentApproachingTrainerObjectEventId(void);
 u8 GetChosenApproachingTrainerObjectEventId(u8 arrayId);
 void PlayerFaceTrainerAfterBattle(void);
 u8 FldEff_DoubleExclMarkIcon(void);
 u8 FldEff_XIcon(void);
-void SpriteCB_QuestIcon(struct Sprite *sprite);
 
 #endif // GUARD_TRAINER_SEE_H
