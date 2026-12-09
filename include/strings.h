@@ -150,6 +150,7 @@ extern const u8 gText_MenuPokedex[];
 extern const u8 gText_MenuPokemon[];
 extern const u8 gText_MenuBag[];
 extern const u8 gText_MenuPokenav[];
+extern const u8 gText_MenuAmie[];
 extern const u8 gText_MenuPlayer[];
 extern const u8 gText_MenuSave[];
 extern const u8 gText_MenuOption[];
@@ -1270,6 +1271,7 @@ extern const u8 gDaycareText_PlayOther[];
 
 // party menu
 extern const u8 gText_ChoosePokemon[];
+extern const u8 gText_ChooseAmieMon[];
 extern const u8 gText_ChoosePokemonCancel[];
 extern const u8 gText_ChoosePokemonConfirm[];
 extern const u8 gText_SendWhichMonToPC[];

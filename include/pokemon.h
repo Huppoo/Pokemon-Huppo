@@ -1,6 +1,7 @@
 #ifndef GUARD_POKEMON_H
 #define GUARD_POKEMON_H
 
+#include "amie_refresh.h"
 #include "contest_effect.h"
 #include "sprite.h"
 #include "wild_encounter_ow.h"
@@ -551,6 +552,8 @@ struct PokemonTemplate
     u8 doNotUseDefaultAbility:1;
     u8 doNotUseDefaultTeraType:1;
     u8 padding:3;
+enum AmiePetZones amiePetZone;
+enum AmieFeedZones amieFeedZone;
 };
 
 struct EggData

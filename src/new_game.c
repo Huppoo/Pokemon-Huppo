@@ -54,6 +54,7 @@
 #include "follower_npc.h"
 #include "pokeride.h"
 #include "quests.h"
+#include "amie_refresh.h"
 
 extern const u8 EventScript_ResetAllMapFlags[];
 extern const u8 EventScript_ResetAllMapFlagsFrlg[];

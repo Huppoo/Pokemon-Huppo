@@ -1,5 +1,6 @@
 #include "global.h"
 #include "malloc.h"
+#include "amie_refresh.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
@@ -711,6 +712,8 @@ static bool8 ShowPartyMenu(void)
         {
             sPartyMenuInternal->data[0] = 0;
             gMain.state++;
+            if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && AR_ENABLE_AMIE_REFRESH && FlagGet(AR_ENABLE_AMIE_FLAG))
+                LoadAmiePartyMenuSprite();
         }
         break;
     case 16:
@@ -1511,6 +1514,24 @@ void Task_HandleChooseMonInput(u8 taskId)
             LoadBattlePartyCurrentOrderForLayout();
             UpdatePartyToBattleOrder();
             RefreshPartyMenu();
+        case L_BUTTON:
+            if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && AR_ENABLE_AMIE_REFRESH && FlagGet(AR_ENABLE_AMIE_FLAG))
+            {
+                u32 species = GetMonData(&gPlayerParty[*slotPtr], MON_DATA_SPECIES_OR_EGG);
+
+                if (species == SPECIES_EGG || GetMonData(&gPlayerParty[*slotPtr], MON_DATA_HP) == 0)
+                {
+                    PlaySE(SE_FAILURE);
+                }
+                else
+                {
+                    PlaySE(SE_SELECT);
+                    gSpecialVar_0x8004 = *slotPtr;
+                    gPartyMenu.exitCallback = CB2_InitAmie;
+                    Task_ClosePartyMenu(taskId);
+                    return;
+                }
+            }
             break;
         }
     }
@@ -1568,7 +1589,6 @@ static void HandleChooseMonSelection(u8 taskId, s8 *slotPtr)
             }
             break;
         case PARTY_ACTION_GIVE_ITEM:
-        case PARTY_ACTION_GIVE_PC_ITEM:
             if (IsSelectedMonNotEgg((u8 *)slotPtr))
             {
                 PlaySE(SE_SELECT);
@@ -1808,6 +1828,10 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
     }
 
     if (movementDir && gPartiesCount[B_TRAINER_PLAYER] != 0)
+    if (JOY_NEW(L_BUTTON))
+        return L_BUTTON;
+
+    if (movementDir && gPlayerPartyCount != 0)
     {
         UpdateCurrentPartySelection(slotPtr, movementDir);
         return 0;
