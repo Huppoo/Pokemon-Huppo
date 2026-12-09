@@ -16104,7 +16104,9 @@ const struct ItemInfo gItemsInfo[] =
     {
         .name = ITEM_NAME("Ride Capsule"),
         .price = 0,
-        .description = sQuestionMarksDesc,
+        .description = COMPOUND_STRING(
+            "Calls a ride Pokémon\n"
+            "to carry you around."),
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_FIELD,

@@ -402,7 +402,7 @@ static u16 ToRideSpecies(u16 species)
         return species;
     }
 
-    return GET_BASE_SPECIES_ID(species);
+    return GetFormSpeciesId(species, 0);
 }
 
 static const struct PokeRideInfo* GetPokeRideInfoForSpecies(u16 species)
@@ -1031,7 +1031,7 @@ static u8 CheckForPlayerAvatarCollision(enum Direction direction)
     return CheckForObjectEventCollision(playerObjEvent, x, y, direction, MapGridGetMetatileBehaviorAt(x, y));
 }
 
-static bool8 AreElevationsCompatible(u8 a, u8 b)
+static bool8 Ride_AreElevationsCompatible(u8 a, u8 b)
 {
     if (a == 0 || b == 0)
         return TRUE;
@@ -1054,7 +1054,7 @@ static bool8 CheckNonPlayerObjectAt(struct ObjectEvent *playerObjEvent, s16 x, s
             // Check for collision if curObject is active, not the object in question, and not exempt from collisions
             if ((curObject->currentCoords.x == x && curObject->currentCoords.y == y) || (curObject->previousCoords.x == x && curObject->previousCoords.y == y))
             {
-                if (AreElevationsCompatible(playerObjEvent->currentElevation, curObject->currentElevation))
+                if (Ride_AreElevationsCompatible(playerObjEvent->currentElevation, curObject->currentElevation))
                     return TRUE;
             }
         }
