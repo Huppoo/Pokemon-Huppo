@@ -591,7 +591,6 @@ static const struct SpriteTemplate sTrainerBackSpriteTemplate =
     .paletteTag = 0,
     .oam = &gOamData_BattleSpritePlayerSide,
     .anims = NULL,
-    .images = NULL,
     .affineAnims = gAffineAnims_BattleSpritePlayerSide,
     .callback = SpriteCB_BattleSpriteStartSlideLeft,
 };
@@ -1867,8 +1866,6 @@ void SetMultiuseSpriteTemplateToTrainerBack(enum TrainerPicID trainerPicId, enum
         gMultiuseSpriteTemplate = sTrainerBackSpriteTemplate;
         gMultiuseSpriteTemplate.images = GetTrainerBackPicImage(trainerPicId);
         gMultiuseSpriteTemplate.anims = GetTrainerBackPicAnims(trainerPicId);
-        gMultiuseSpriteTemplate.images = &gTrainerBacksprites[trainerPicId].backPic;
-        gMultiuseSpriteTemplate.anims = gTrainerBacksprites[trainerPicId].animation;
     }
     else
     {

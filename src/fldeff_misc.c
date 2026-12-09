@@ -480,7 +480,6 @@ static void AdjustSecretPowerSpritePixelOffsets(void)
 {
     enum Direction direction = gFieldEffectArguments[1];
     if (gPlayerAvatar.flags & (PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
-    if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_BIKE)
     {
         switch (direction)
         {

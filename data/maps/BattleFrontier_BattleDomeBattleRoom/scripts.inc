@@ -24,10 +24,9 @@ BattleFrontier_BattleDomeBattleRoom_OnTransition:
 	end
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfx::
-	@ checkplayergender
-	@ goto_if_eq VAR_RESULT, MALE, BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfxMale
-	@ goto_if_eq VAR_RESULT, FEMALE, BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfxFemale
-	setoutfitgfxintovar VAR_OBJ_GFX_ID_1
+	checkplayergender
+	goto_if_eq VAR_RESULT, MALE, BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfxMale
+	goto_if_eq VAR_RESULT, FEMALE, BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfxFemale
 	return
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_SetPlayerGfxMale::
