@@ -7,6 +7,7 @@
 #include "sprite.h"
 #include "constants/event_objects.h"
 #include "constants/vars.h"
+#include "global.fieldmap.h"
 
 // Outfit system: recolours the player's overworld sprite.
 //
@@ -63,17 +64,34 @@ u8 GetPlayerOutfit(void)
 // Swaps the colours of the player sprite that is already on screen.
 static void RefreshPlayerOutfitPalette(void)
 {
-    u8 spriteId = GetPlayerAvatarSpriteId();
-    u16 tag = (gPlayerAvatar.gender == FEMALE) ? OBJ_EVENT_PAL_TAG_MAY : OBJ_EVENT_PAL_TAG_BRENDAN;
-    u8 slot;
+    u8 i;
 
-    if (spriteId >= MAX_SPRITES)
-        return;
+    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        struct ObjectEvent *objEvent = &gObjectEvents[i];
+        struct Sprite *sprite;
+        u16 tag;
 
-    slot = gSprites[spriteId].oam.paletteNum;
-    PatchObjectPalette(tag, slot);
-    UpdateSpritePaletteWithWeather(slot, FALSE);
+        if (!objEvent->active)
+            continue;
+
+        if (objEvent->spriteId >= MAX_SPRITES)
+            continue;
+
+
+        tag = GetObjectEventGraphicsInfo(objEvent->graphicsId)->paletteTag;
+
+        if (tag != OBJ_EVENT_PAL_TAG_BRENDAN
+         && tag != OBJ_EVENT_PAL_TAG_MAY)
+            continue;
+
+        sprite = &gSprites[objEvent->spriteId];
+
+        PatchObjectPalette(tag, sprite->oam.paletteNum);
+        UpdateSpritePaletteWithWeather(sprite->oam.paletteNum, FALSE);
+    }
 }
+
 
 void SetPlayerOutfit(u8 outfit)
 {
