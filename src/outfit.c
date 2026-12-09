@@ -1,0 +1,107 @@
+#include "global.h"
+#include "outfit.h"
+#include "event_data.h"
+#include "event_object_movement.h"
+#include "field_player_avatar.h"
+#include "field_weather.h"
+#include "sprite.h"
+#include "constants/event_objects.h"
+#include "constants/vars.h"
+
+// Outfit system: recolours the player's overworld sprite.
+//
+// The outfit id is stored in a save variable (VAR_PLAYER_OUTFIT), so it is
+// remembered by the save file. Each outfit is a replacement for the 16-colour
+// Brendan / May sprite palette. Only the colours change, so every sprite
+// state (walking, running, biking, surfing, fishing...) keeps working.
+//
+// Colour order matches graphics/object_events/palettes/brendan.pal and may.pal.
+// Each colour is 15-bit BGR: 0bBBBBBGGGGGRRRRR. Outfit 0 (classic) has no row
+// because it uses the normal palette.
+
+static const u16 sOutfitPalettes[OUTFIT_COUNT][GENDER_COUNT][16] =
+{
+    [OUTFIT_OCEAN] =
+    {
+        [MALE] = {0x530E, 0x5B5F, 0x4B1F, 0x3A5B, 0x210F, 0x5165, 0x3D03, 0x2CA2, 0x1C82, 0x779B, 0x734B, 0x5E45, 0x361F, 0x2959, 0x7FFF, 0x0000},
+        [FEMALE] = {0x530E, 0x677F, 0x4A9B, 0x3A19, 0x296F, 0x560B, 0x30E3, 0x72EF, 0x1CC9, 0x6F39, 0x734B, 0x5E45, 0x361F, 0x2959, 0x7FFF, 0x0000},
+    },
+    [OUTFIT_SUNSET] =
+    {
+        [MALE] = {0x530E, 0x5B5F, 0x4B1F, 0x3A5B, 0x210F, 0x2CED, 0x20AA, 0x1866, 0x1C82, 0x779B, 0x22BF, 0x15FB, 0x41BF, 0x2CF9, 0x7FFF, 0x0000},
+        [FEMALE] = {0x530E, 0x677F, 0x4A9B, 0x3A19, 0x296F, 0x3D92, 0x1C88, 0x325E, 0x1CC9, 0x6F39, 0x22BF, 0x15FB, 0x41BF, 0x2CF9, 0x7FFF, 0x0000},
+    },
+    [OUTFIT_FROST] =
+    {
+        [MALE] = {0x530E, 0x5B5F, 0x4B1F, 0x3A5B, 0x210F, 0x55EB, 0x4567, 0x3505, 0x1C82, 0x779B, 0x7F75, 0x72AD, 0x7FDE, 0x72F7, 0x7FFF, 0x0000},
+        [FEMALE] = {0x530E, 0x677F, 0x4A9B, 0x3A19, 0x296F, 0x5A50, 0x3526, 0x7759, 0x1CC9, 0x6F39, 0x7F75, 0x72AD, 0x7FDE, 0x72F7, 0x7FFF, 0x0000},
+    },
+    [OUTFIT_AURORA] =
+    {
+        [MALE] = {0x530E, 0x5B5F, 0x4B1F, 0x3A5B, 0x210F, 0x2CE3, 0x20A2, 0x1861, 0x1C82, 0x779B, 0x538B, 0x3EA5, 0x7DF7, 0x6510, 0x7FFF, 0x0000},
+        [FEMALE] = {0x530E, 0x677F, 0x4A9B, 0x3A19, 0x296F, 0x3D68, 0x20A3, 0x572D, 0x1CC9, 0x6F39, 0x538B, 0x3EA5, 0x7DF7, 0x6510, 0x7FFF, 0x0000},
+    },
+};
+
+u8 GetPlayerOutfit(void)
+{
+    u16 outfit = VarGet(VAR_PLAYER_OUTFIT);
+
+    if (outfit >= OUTFIT_COUNT)
+        return OUTFIT_CLASSIC;
+    return outfit;
+}
+
+// Swaps the colours of the player sprite that is already on screen.
+static void RefreshPlayerOutfitPalette(void)
+{
+    u8 spriteId = GetPlayerAvatarSpriteId();
+    u16 tag = (gPlayerAvatar.gender == FEMALE) ? OBJ_EVENT_PAL_TAG_MAY : OBJ_EVENT_PAL_TAG_BRENDAN;
+    u8 slot;
+
+    if (spriteId >= MAX_SPRITES)
+        return;
+
+    slot = gSprites[spriteId].oam.paletteNum;
+    PatchObjectPalette(tag, slot);
+    UpdateSpritePaletteWithWeather(slot, FALSE);
+}
+
+void SetPlayerOutfit(u8 outfit)
+{
+    if (outfit >= OUTFIT_COUNT)
+        outfit = OUTFIT_CLASSIC;
+    VarSet(VAR_PLAYER_OUTFIT, outfit);
+    RefreshPlayerOutfitPalette();
+}
+
+void SetPlayerOutfitFromResult(void)
+{
+    SetPlayerOutfit(gSpecialVar_Result);
+}
+
+void GetPlayerOutfitToResult(void)
+{
+    gSpecialVar_Result = GetPlayerOutfit();
+}
+
+const struct SpritePalette *Outfit_ApplyToSpritePalette(const struct SpritePalette *palette)
+{
+    static struct SpritePalette sOutfitSpritePalette;
+    u8 outfit = GetPlayerOutfit();
+    enum Gender gender;
+
+    if (outfit == OUTFIT_CLASSIC)
+        return palette;
+
+    if (palette->tag == OBJ_EVENT_PAL_TAG_BRENDAN)
+        gender = MALE;
+    else if (palette->tag == OBJ_EVENT_PAL_TAG_MAY)
+        gender = FEMALE;
+    else
+        return palette;
+
+    sOutfitSpritePalette.data = sOutfitPalettes[outfit][gender];
+    sOutfitSpritePalette.tag = palette->tag;
+    return &sOutfitSpritePalette;
+}

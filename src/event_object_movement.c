@@ -10,6 +10,7 @@
 #include "decompress.h"
 #include "event_data.h"
 #include "event_object_movement.h"
+#include "outfit.h"
 #include "event_scripts.h"
 #include "faraway_island.h"
 #include "field_camera.h"
@@ -2299,7 +2300,7 @@ static void RefreshFollowerGraphics(struct ObjectEvent *objEvent)
     }
     else if (i != 0xFF)
     {
-        UpdateSpritePalette(&sObjectEventSpritePalettes[i], sprite);
+        UpdateSpritePalette(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[i]), sprite);
         if (gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL) // don't want to weather blend in fog
             UpdateSpritePaletteWithWeather(sprite->oam.paletteNum, FALSE);
     }
@@ -3116,7 +3117,7 @@ u8 UpdateSpritePaletteByTemplate(const struct SpriteTemplate *template, struct S
     u8 i = FindObjectEventPaletteIndexByTag(template->paletteTag);
     if (i == 0xFF)
         return i;
-    return UpdateSpritePalette(&sObjectEventSpritePalettes[i], sprite);
+    return UpdateSpritePalette(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[i]), sprite);
 }
 
 // Set graphics *by info*
@@ -3125,7 +3126,7 @@ static void ObjectEventSetGraphics(struct ObjectEvent *objectEvent, const struct
     struct Sprite *sprite = &gSprites[objectEvent->spriteId];
     u32 i = FindObjectEventPaletteIndexByTag(graphicsInfo->paletteTag);
     if (i != 0xFF)
-        UpdateSpritePalette(&sObjectEventSpritePalettes[i], sprite);
+        UpdateSpritePalette(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[i]), sprite);
 
     // If frame size changes, we need to reallocate tiles.
     if (OW_LARGE_OW_SUPPORT && OW_GFX_COMPRESS != OGC_SMALL && graphicsInfo->images->size != sprite->images->size)
@@ -3324,7 +3325,7 @@ u8 LoadObjectEventPalette(u16 paletteTag)
     u16 i = FindObjectEventPaletteIndexByTag(paletteTag);
     if (i == 0xFF)
         return i;
-    return LoadSpritePaletteIfTagExists(&sObjectEventSpritePalettes[i]);
+    return LoadSpritePaletteIfTagExists(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[i]));
 }
 
 u8 LoadObjectEventPaletteCopy(u16 originalTag, u16 copyTag)
@@ -3375,7 +3376,7 @@ void PatchObjectPalette(u16 paletteTag, u8 paletteSlot)
     // paletteTag is assumed to exist in sObjectEventSpritePalettes
     u8 paletteIndex = FindObjectEventPaletteIndexByTag(paletteTag);
 
-    LoadPalette(sObjectEventSpritePalettes[paletteIndex].data, OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);
+    LoadPalette(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[paletteIndex])->data, OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);
 }
 
 void PatchObjectPaletteRange(const u16 *paletteTags, u8 minSlot, u8 maxSlot)
@@ -11094,7 +11095,7 @@ void SetVirtualObjectGraphics(u8 virtualObjId, u16 graphicsId)
         u16 tileNum = sprite->oam.tileNum;
         u8 i = FindObjectEventPaletteIndexByTag(graphicsInfo->paletteTag);
         if (i != 0xFF)
-            UpdateSpritePalette(&sObjectEventSpritePalettes[i], sprite);
+            UpdateSpritePalette(Outfit_ApplyToSpritePalette(&sObjectEventSpritePalettes[i]), sprite);
 
         sprite->oam = *graphicsInfo->oam;
         sprite->oam.tileNum = tileNum;
