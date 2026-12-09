@@ -287,6 +287,13 @@ string generate_map_events_text(Json map_data) {
                      << trainerSightOr << ", "
                      << script << ", "
                      << json_to_string(obj_event, "flag") << "\n";
+                     << json_to_string(obj_event, "trainer_sight_or_berry_tree_id") << ", "
+                     << json_to_string(obj_event, "script") << ", "
+                     << json_to_string(obj_event, "flag");
+                    if (!obj_event["quest_id"].is_null())
+                        text << ", " << json_to_string(obj_event, "quest_id", true) << "\n";
+                    else
+                        text << "\n";
             } else if (type == "clone") {
                 text << "\tclone_event " << i + 1 << ", "
                      << json_to_string(obj_event, "graphics_id") << ", "
