@@ -280,6 +280,14 @@ struct PokeblockFeeder
 #include "constants/items.h"
 #define ITEM_FLAGS_COUNT ((ITEMS_COUNT / 8) + ((ITEMS_COUNT % 8) ? 1 : 0))
 
+struct PokeRide
+{
+    u16 monGfxId;           // Current mon graphicsId
+    u16 desiredMonGfxId;    // Desired mon graphicsId
+    u8 flyingHeight:6;
+    bool8 flyingState:1;
+};
+
 struct SaveBlock3
 {
 #if OW_USE_FAKE_RTC
@@ -308,6 +316,7 @@ struct SaveBlock3
     struct PokeblockFeeder pokeblockFeeders[NUM_POKEBLOCK_FEEDERS];
 #endif // !OW_DISABLE_POKEFEEDERS
 #endif // OW_ALLOW_SAFARI_SAVING
+    struct PokeRide PokeRide;
 }; /* max size 1624 bytes */
 
 extern struct SaveBlock3 *gSaveBlock3Ptr;
