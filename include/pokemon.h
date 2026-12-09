@@ -524,6 +524,8 @@ struct SpeciesInfo /*0xC4*/
 #endif //OW_PKMN_OBJECTS_SHARE_PALETTES
 #endif //OW_POKEMON_OBJECT_EVENTS
     enum OverworldWildEncounterBehaviors overworldEncounterBehavior;
+enum AmiePetZones amiePetZone;
+enum AmieFeedZones amieFeedZone;
 };
 
 // This struct represent values from user input (createmon/givemon) that have not been sanitized
@@ -552,8 +554,6 @@ struct PokemonTemplate
     u8 doNotUseDefaultAbility:1;
     u8 doNotUseDefaultTeraType:1;
     u8 padding:3;
-enum AmiePetZones amiePetZone;
-enum AmieFeedZones amieFeedZone;
 };
 
 struct EggData

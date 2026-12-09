@@ -1231,6 +1231,8 @@ static void DebugAction_Selection_Cancel(u8 taskId)
 static void DebugAction_Selection_StepUpdate(u8 taskId)
 {
     SelectionStep selectionStep = ((struct DebugSelection *)GetWordTaskArg(taskId, DEBUG_SELECTION_PTR_ARG))->steps[gTasks[taskId].tStep];
+    if (JOY_NEW(L_BUTTON))
+        PlaySE(SE_SELECT);
     if (JOY_NEW(A_BUTTON))
     {
         selectionStep->stepConfirm(taskId);

@@ -1,0 +1,34 @@
+tools/scaninc/scaninc -M build/emerald/src/party_menu.d -g build/assets -I include -I tools/agbcc/include src/party_menu.c
+/opt/devkitpro/devkitARM/libexec/gcc/arm-none-eabi/16.1.0/cc1 -quiet <flags> -o build/emerald/src/party_menu.o src/party_menu.c
+src/party_menu.c: In function 'Task_HandleChooseMonInput':
+src/party_menu.c:1521:17: warning: 'gPlayerPartyPtr' is deprecated: Use gParties[B_TRAINER_PLAYER] for player and gParties[B_TRAINER_PARTNER] for partner instead [-Wdeprecated-declarations]
+ 1521 |                 u32 species = GetMonData(&gPlayerParty[*slotPtr], MON_DATA_SPECIES_OR_EGG);
+      |                 ^~~
+In file included from include/global.h:719,
+                 from src/party_menu.c:1:
+include/pokemon.h:736:31: note: declared here
+  736 | extern struct Pokemon (*const gPlayerPartyPtr)[6];
+      |                               ^~~~~~~~~~~~~~~
+src/party_menu.c:1523:17: warning: 'gPlayerPartyPtr' is deprecated: Use gParties[B_TRAINER_PLAYER] for player and gParties[B_TRAINER_PARTNER] for partner instead [-Wdeprecated-declarations]
+ 1523 |                 if (species == SPECIES_EGG || GetMonData(&gPlayerParty[*slotPtr], MON_DATA_HP) == 0)
+      |                 ^~
+include/pokemon.h:736:31: note: declared here
+  736 | extern struct Pokemon (*const gPlayerPartyPtr)[6];
+      |                               ^~~~~~~~~~~~~~~
+src/party_menu.c: In function 'PartyMenuButtonHandler':
+src/party_menu.c:1835:5: warning: 'gPlayerPartyCountPtr' is deprecated: gPlayerPartyCount is deprecated. Use gPartiesCount[B_TRAINER_PLAYER] for player and gPartiesCount[B_TRAINER_PARTNER] for partner instead [-Wdeprecated-declarations]
+ 1835 |     if (movementDir && gPlayerPartyCount != 0)
+      |     ^~
+include/pokemon.h:739:19: note: declared here
+  739 | extern u8 (*const gPlayerPartyCountPtr);
+      |                   ^~~~~~~~~~~~~~~~~~~~
+/opt/devkitpro/devkitARM/libexec/gcc/arm-none-eabi/16.1.0/cc1 -quiet <flags> -o build/emerald/src/pokemon.o src/pokemon.c
+arm-none-eabi-ld: warning: ../../pokeemerald.elf has a LOAD segment with RWX permissions
+Memory region         Used Size  Region Size  %age Used
+           EWRAM:      227212 B       256 KB     86.67%
+           IWRAM:       28044 B        32 KB     85.58%
+             ROM:    27171708 B        32 MB     80.98%
+cd build/emerald && arm-none-eabi-ld -Map ../../pokeemerald.map --print-memory-usage --gc-sections -T ../../ld_script_modern.ld -o ../../pokeemerald.elf <objs> <libs> | cat
+tools/gbafix/gbafix pokeemerald.elf -t"POKEMON EMER" -cBPEE -m01 -r0 --silent
+arm-none-eabi-objcopy -O binary pokeemerald.elf pokeemerald.gba
+tools/gbafix/gbafix pokeemerald.gba -p --silent

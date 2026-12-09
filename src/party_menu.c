@@ -712,7 +712,7 @@ static bool8 ShowPartyMenu(void)
         {
             sPartyMenuInternal->data[0] = 0;
             gMain.state++;
-            if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && AR_ENABLE_AMIE_REFRESH && FlagGet(AR_ENABLE_AMIE_FLAG))
+            if (AR_ENABLE_AMIE_REFRESH)
                 LoadAmiePartyMenuSprite();
         }
         break;
@@ -1514,8 +1514,11 @@ void Task_HandleChooseMonInput(u8 taskId)
             LoadBattlePartyCurrentOrderForLayout();
             UpdatePartyToBattleOrder();
             RefreshPartyMenu();
-        case L_BUTTON:
-            if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && AR_ENABLE_AMIE_REFRESH && FlagGet(AR_ENABLE_AMIE_FLAG))
+            break;
+            case L_BUTTON:
+                PlaySE(SE_SELECT);
+
+                if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && AR_ENABLE_AMIE_REFRESH && FlagGet(AR_ENABLE_AMIE_FLAG))
             {
                 u32 species = GetMonData(&gPlayerParty[*slotPtr], MON_DATA_SPECIES_OR_EGG);
 
@@ -1827,7 +1830,6 @@ static u16 PartyMenuButtonHandler(s8 *slotPtr)
         return R_BUTTON;
     }
 
-    if (movementDir && gPartiesCount[B_TRAINER_PLAYER] != 0)
     if (JOY_NEW(L_BUTTON))
         return L_BUTTON;
 
