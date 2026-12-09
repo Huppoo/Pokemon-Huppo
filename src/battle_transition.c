@@ -20,6 +20,7 @@
 #include "task.h"
 #include "trig.h"
 #include "util.h"
+#include "outfit_menu.h"
 #include "battle_setup.h"
 #include "data.h"
 #include "constants/field_effects.h"
@@ -2585,6 +2586,11 @@ static void Mugshots_CreateTrainerPics(struct Task *task)
     enum TrainerPicID trainerBPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentB);
     enum TrainerPicID partnerPicId = GetTrainerPicFromId(gPartnerTrainerId);
     struct Coords16 mugshotCoordsA = GetTrainerFrontPicMugshotCoords(trainerAPicId);
+    struct Sprite *opponentSpriteA, *opponentSpriteB = NULL, *playerSprite, *partnerSprite = NULL;
+    u8 trainerAPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentA);
+    u8 trainerBPicId = GetTrainerPicFromId(TRAINER_BATTLE_PARAM.opponentB);
+    u32 playerPicId = GetPlayerTrainerPicIdByOutfitGenderType(gSaveBlock2Ptr->currOutfitId, gSaveBlock2Ptr->playerGender, 0);
+    u8 partnerPicId = gTrainerPicToTrainerBackPic[GetTrainerPicFromId(gPartnerTrainerId)];
     s16 opponentARotationScales = 0;
     s16 opponentBRotationScales = 0;
 
@@ -2614,6 +2620,8 @@ static void Mugshots_CreateTrainerPics(struct Task *task)
 
     gReservedSpritePaletteCount = 12;
     if (gPartnerTrainerId != TRAINER_PARTNER(PARTNER_NONE) && HasAnyBattleFlags(BATTLE_TYPE_INGAME_PARTNER))
+
+    if (gPartnerTrainerId != TRAINER_PARTNER(PARTNER_NONE) && gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER) 
     {
         task->tPartnerSpriteId = CreateTrainerSprite(partnerPicId,
                                                 DISPLAY_WIDTH + 240,
@@ -2633,6 +2641,7 @@ static void Mugshots_CreateTrainerPics(struct Task *task)
                                                 DISPLAY_WIDTH + 32,
                                                 106,
                                                 0, NULL);
+    task->tPlayerSpriteId = CreateTrainerSprite(playerPicId, DISPLAY_WIDTH + 32, 106, 0, NULL);
 
     opponentSpriteA = &gSprites[task->tOpponentSpriteAId];
     playerSprite = &gSprites[task->tPlayerSpriteId];

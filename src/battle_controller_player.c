@@ -37,6 +37,7 @@
 #include "window.h"
 #include "line_break.h"
 #include "config/battle_info.h"
+#include "outfit_menu.h"
 #include "constants/battle_anim.h"
 #include "constants/battle_move_effects.h"
 #include "constants/battle_partner.h"
@@ -1921,6 +1922,31 @@ enum TrainerPicID LinkPlayerGetTrainerPicId(u32 multiplayerId)
     enum GameVersion version = gLinkPlayers[multiplayerId].version & 0xFF;
 
     return GetPlayerTrainerPic(gender, version);
+    gActionSelectionCursor[battler] = 0;
+    gMoveSelectionCursor[battler] = 0;
+    BtlController_HandleSwitchInAnim(battler, TRUE, SwitchIn_TryShinyAnimShowHealthbox);
+}
+
+u32 LinkPlayerGetTrainerPicId(u32 multiplayerId)
+{
+    u32 trainerPicId;
+    u8 gender = gLinkPlayers[multiplayerId].gender;
+    u8 version = gLinkPlayers[multiplayerId].version & 0xFF;
+    u8 outfitId = gLinkPlayers[multiplayerId].currOutfitId;
+
+    if (version == VERSION_FIRE_RED || version == VERSION_LEAF_GREEN)
+        trainerPicId = gender + TRAINER_BACK_PIC_RED;
+    else if (version == VERSION_RUBY || version == VERSION_SAPPHIRE)
+        trainerPicId = gender + TRAINER_BACK_PIC_RUBY_SAPPHIRE_BRENDAN;
+    else
+    {
+        if (outfitId < OUTFIT_COUNT)
+            trainerPicId = GetPlayerTrainerPicIdByOutfitGenderType(outfitId, gender, 1);
+        else
+            trainerPicId = gender + TRAINER_BACK_PIC_BRENDAN;
+    }
+
+    return trainerPicId;
 }
 
 static enum TrainerPicID PlayerGetTrainerBackPicId(void)
@@ -1931,6 +1957,7 @@ static enum TrainerPicID PlayerGetTrainerBackPicId(void)
         trainerPicId = LinkPlayerGetTrainerPicId(GetMultiplayerId());
     else
         trainerPicId = GetPlayerTrainerPic(gSaveBlock2Ptr->playerGender, GAME_VERSION);
+        trainerPicId = GetPlayerTrainerPicIdByOutfitGenderType(gSaveBlock2Ptr->currOutfitId, gSaveBlock2Ptr->playerGender, 1);
 
     return trainerPicId;
 }
@@ -1984,7 +2011,7 @@ static void PlayerHandleDrawTrainerPic(enum BattlerId battler)
     // Use front pic table for any tag battles unless your partner is Steven or a custom partner.
     if (HasAnyBattleFlags(BATTLE_TYPE_INGAME_PARTNER) && gPartnerTrainerId < TRAINER_PARTNER(PARTNER_NONE))
     {
-        trainerPicId = PlayerGenderToFrontTrainerPicId(gSaveBlock2Ptr->playerGender);
+        trainerPicId = GetPlayerTrainerPicIdByOutfitGenderType(gSaveBlock2Ptr->currOutfitId, gSaveBlock2Ptr->playerGender, 0);
         isFrontPic = TRUE;
     }
     else // Use back pic in all the other usual circumstances.

@@ -72,6 +72,7 @@ static bool16 DecompressPic(u16 picId, u32 personality, bool8 isFrontPic, u8 *de
             DecompressDataWithHeaderWram(GetTrainerFrontPicData(trainerPicId), dest);
         else
             CopyTrainerBackspriteFramesToDest(trainerPicId, dest);
+            CopyTrainerBackspriteFramesToDest(species, dest);
     }
     return FALSE;
 }
@@ -366,5 +367,10 @@ void CopyTrainerBackspriteFramesToDest(enum TrainerPicID trainerPicId, u8 *dest)
     const struct SpriteFrameImage *frame = GetTrainerBackPicImage(trainerPicId);
     // y_offset is repurposed to indicates how many frames does the trainer pic have.
     u32 size = (frame->size * GetTrainerBackPicCoords(trainerPicId)->y_offset);
+void CopyTrainerBackspriteFramesToDest(u8 trainerPicId, u8 *dest)
+{
+    const struct SpriteFrameImage *frame = &gTrainerBacksprites[trainerPicId].backPic;
+    // y_offset is repurposed to indicates how many frames does the trainer pic have.
+    u32 size = (frame->size * gTrainerBacksprites[trainerPicId].coordinates.y_offset);
     CpuSmartCopy16(frame->data, dest, size);
 }

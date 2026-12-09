@@ -17,6 +17,8 @@
 #include "sound.h"
 #include "sprite.h"
 #include "task.h"
+#include "data.h"
+#include "field_player_avatar.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/rgb.h"
@@ -771,10 +773,8 @@ static void CreateCableCarSprites(void)
     u8 spriteId;
     u8 i;
 
-    u16 playerGraphicsIds[2] = {
-        [MALE]   = OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL,
-        [FEMALE] = OBJ_EVENT_GFX_RIVAL_MAY_NORMAL
-    };
+    //! Always use normal state
+    u16 playerGraphicsId = GetPlayerAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, gSaveBlock2Ptr->playerGender);
     u16 rval = Random();
     u16 hikerGraphicsIds[4] = {
         OBJ_EVENT_GFX_HIKER,
@@ -801,6 +801,25 @@ static void CreateCableCarSprites(void)
         if (spriteId != MAX_SPRITES)
         {
             gSprites[spriteId].oam.priority = 2;
+        case FALSE:
+        default:
+            // Create player sprite
+            spriteId = CreateObjectGraphicsSprite(playerGraphicsId, SpriteCB_Player, 200, 73, 102);
+            if (spriteId != MAX_SPRITES)
+            {
+                gSprites[spriteId].oam.priority = 2;
+                gSprites[spriteId].x2 = 8;
+                gSprites[spriteId].y2 = 16;
+                gSprites[spriteId].sXPos = 200;
+                gSprites[spriteId].sYPos = 73;
+            }
+            // Create car sprite
+            spriteId = CreateSprite(&sSpriteTemplates_CableCar[0], 176, 43, 0x67);
+            gSprites[spriteId].x2 = gSprites[spriteId].y2 = 32;
+            gSprites[spriteId].sXPos = 176;
+            gSprites[spriteId].sYPos = 43;
+            // Create door sprite
+            spriteId = CreateSprite(&sSpriteTemplates_CableCar[1], 200, 99, 0x65);
             gSprites[spriteId].x2 = 8;
             gSprites[spriteId].y2 = 16;
             gSprites[spriteId].sXPos = 200;
@@ -829,6 +848,31 @@ static void CreateCableCarSprites(void)
         if (spriteId != MAX_SPRITES)
         {
             gSprites[spriteId].oam.priority = 2;
+            gSprites[spriteId].sYPos = 99;
+            // Init weather
+            sCableCar->weather = WEATHER_VOLCANIC_ASH;
+            sCableCar->weatherDelay = 350;
+            SetCurrentAndNextWeatherNoDelay(WEATHER_SUNNY);
+            break;
+        case TRUE:
+            CopyToBgTilemapBufferRect_ChangePalette(0, sCableCar->groundTilemap + 0x24, 24, 26, 12, 3, 17);
+            // Create player sprite
+            spriteId = CreateObjectGraphicsSprite(playerGraphicsId, SpriteCB_Player, 128, 39, 102);
+            if (spriteId != MAX_SPRITES)
+            {
+                gSprites[spriteId].oam.priority = 2;
+                gSprites[spriteId].x2 = 8;
+                gSprites[spriteId].y2 = 16;
+                gSprites[spriteId].sXPos = 128;
+                gSprites[spriteId].sYPos = 39;
+            }
+            // Create car sprite
+            spriteId = CreateSprite(&sSpriteTemplates_CableCar[0], 104, 9, 0x67);
+            gSprites[spriteId].x2 = gSprites[spriteId].y2 = 32;
+            gSprites[spriteId].sXPos = 104;
+            gSprites[spriteId].sYPos = 9;
+            // Create door sprite
+            spriteId = CreateSprite(&sSpriteTemplates_CableCar[1], 128, 65, 0x65);
             gSprites[spriteId].x2 = 8;
             gSprites[spriteId].y2 = 16;
             gSprites[spriteId].sXPos = 128;
