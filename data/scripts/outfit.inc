@@ -5,11 +5,11 @@
 Outfit_EventScript_Wardrobe::
 	lockall
 	msgbox Outfit_Text_WhichOutfit, MSGBOX_DEFAULT
-	dynmultipush Outfit_Text_Classic, OUTFIT_CLASSIC
-	dynmultipush Outfit_Text_Ocean, OUTFIT_OCEAN
-	dynmultipush Outfit_Text_Sunset, OUTFIT_SUNSET
-	dynmultipush Outfit_Text_Frost, OUTFIT_FROST
-	dynmultipush Outfit_Text_Aurora, OUTFIT_AURORA
+	dynmultipush Outfit_Text_Original, OUTFIT_ORIGINAL
+	dynmultipush Outfit_Text_ORAS, OUTFIT_ORAS
+	dynmultipush Outfit_Text_Winter, OUTFIT_WINTER
+	dynmultipush Outfit_Text_Summer, OUTFIT_SUMMER
+	dynmultipush Outfit_Text_Reserved, OUTFIT_RESERVED
 	dynmultistack 0, 0, FALSE, 5, FALSE, 0, DYN_MULTICHOICE_CB_NONE
 	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, Outfit_EventScript_Cancel
 	special SetPlayerOutfitFromResult
@@ -28,17 +28,17 @@ Outfit_Text_WhichOutfit:
 Outfit_Text_LooksGreat:
 	.string "That looks great on you!$"
 
-Outfit_Text_Classic:
-	.string "Classic$"
+Outfit_Text_Original:
+	.string "Original$"
 
-Outfit_Text_Ocean:
-	.string "Ocean$"
+Outfit_Text_ORAS:
+	.string "ORAS$"
 
-Outfit_Text_Sunset:
-	.string "Sunset$"
+Outfit_Text_Winter:
+	.string "Winter$"
 
-Outfit_Text_Frost:
-	.string "Frost$"
+Outfit_Text_Summer:
+	.string "Summer$"
 
-Outfit_Text_Aurora:
-	.string "Aurora$"
+Outfit_Text_Reserved:
+	.string "Reserved$"
