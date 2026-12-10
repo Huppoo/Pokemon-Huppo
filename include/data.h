@@ -217,6 +217,10 @@ extern const union AnimCmd *const gAnims_MonPic[];
 extern const union AnimCmd *const gAnims_Trainer[];
 extern const struct TrainerPicInfo gTrainerPicInfo[TRAINER_PIC_COUNT];
 
+// Used by data.h: returns the outfit-coloured palette for the Brendan / May
+// trainer pictures, or the original palette for every other trainer.
+const u16 *Outfit_GetTrainerPalette(enum TrainerPicID trainerPic, const u16 *original);
+
 extern const struct Trainer gTrainers[DIFFICULTY_COUNT][TRAINERS_COUNT];
 extern const struct Trainer gBattlePartners[DIFFICULTY_COUNT][PARTNER_COUNT];
 
@@ -393,7 +397,7 @@ static inline const u32 *GetTrainerFrontPicData(enum TrainerPicID trainerPic)
 
 static inline const u16 *GetTrainerFrontPicPalette(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->paletteData;
+    return Outfit_GetTrainerPalette(trainerPic, gTrainerPicInfo[SanitizeFrontTrainerPic(trainerPic)].frontPic->paletteData);
 }
 
 static inline const struct Coords16 GetTrainerFrontPicMugshotCoords(enum TrainerPicID trainerPic)
@@ -423,7 +427,7 @@ static inline const union AnimCmd *const *GetTrainerBackPicAnims(enum TrainerPic
 
 static inline const u16 *GetTrainerBackPicPalette(enum TrainerPicID trainerPic)
 {
-    return gTrainerPicInfo[SanitizeBackTrainerPic(trainerPic)].backPic->paletteData;
+    return Outfit_GetTrainerPalette(trainerPic, gTrainerPicInfo[SanitizeBackTrainerPic(trainerPic)].backPic->paletteData);
 }
 
 #endif // GUARD_DATA_H

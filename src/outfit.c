@@ -1,5 +1,8 @@
 #include "global.h"
 #include "outfit.h"
+#include "graphics.h"
+#include "constants/rgb.h"
+#include "constants/trainers.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_player_avatar.h"
@@ -134,4 +137,75 @@ const struct SpritePalette *Outfit_ApplyToSpritePalette(const struct SpritePalet
     sOutfitSpritePalette.data = sOutfitPalettes[outfit][gender];
     sOutfitSpritePalette.tag = palette->tag;
     return &sOutfitSpritePalette;
+}
+
+
+// ---------------------------------------------------------------------------
+// Trainer sprites (battle back pic, battle front pic, trainer card, rival...)
+//
+// The large Brendan / May trainer pictures use the same palette layout as the
+// overworld sprites (index 10-11 = hat, 12-13 = accents, 5-8 = clothes...), so
+// the outfit's colours can be reused. Wherever an outfit changes a colour from
+// the original overworld palette, the trainer palette gets that colour too,
+// adjusted by how much lighter or darker the trainer picture's own shade is.
+// Colours the outfit does not change (hair, most skin) stay exactly as they are.
+// ---------------------------------------------------------------------------
+
+static s32 GetColorBrightness(u16 color)
+{
+    u32 r = color & 31;
+    u32 g = (color >> 5) & 31;
+    u32 b = (color >> 10) & 31;
+
+    return (r * 77 + g * 150 + b * 29) >> 8;
+}
+
+static u16 ShiftColorBrightness(u16 color, s32 delta)
+{
+    s32 r = (color & 31) + delta;
+    s32 g = ((color >> 5) & 31) + delta;
+    s32 b = ((color >> 10) & 31) + delta;
+
+    r = (r < 0) ? 0 : (r > 31) ? 31 : r;
+    g = (g < 0) ? 0 : (g > 31) ? 31 : g;
+    b = (b < 0) ? 0 : (b > 31) ? 31 : b;
+    return RGB(r, g, b);
+}
+
+const u16 *Outfit_GetTrainerPalette(enum TrainerPicID trainerPic, const u16 *original)
+{
+    static u16 sTrainerPalettes[GENDER_COUNT][16];
+    u8 outfit = GetPlayerOutfit();
+    const u16 *classic;
+    enum Gender gender;
+    u32 i;
+
+    if (outfit == 0 || original == NULL) // 0 = the original outfit
+        return original;
+
+    if (trainerPic == TRAINER_PIC_BRENDAN)
+    {
+        gender = MALE;
+        classic = gObjectEventPal_Brendan;
+    }
+    else if (trainerPic == TRAINER_PIC_MAY)
+    {
+        gender = FEMALE;
+        classic = gObjectEventPal_May;
+    }
+    else
+    {
+        return original;
+    }
+
+    for (i = 0; i < 16; i++)
+    {
+        u16 outfitColor = sOutfitPalettes[outfit][gender][i];
+
+        if (outfitColor == classic[i])
+            sTrainerPalettes[gender][i] = original[i];
+        else
+            sTrainerPalettes[gender][i] = ShiftColorBrightness(outfitColor, GetColorBrightness(original[i]) - GetColorBrightness(classic[i]));
+    }
+    return sTrainerPalettes[gender];
 }
